@@ -1,15 +1,5 @@
 # HTTPS -> HTTP
 server {
-    listen 443 ssl;
-    server_name cuts.williamdell.com;
-
-    ssl_certificate     /path/to/cert.pem;
-    ssl_certificate_key /path/to/key.pem;
-
-    return 301 http://$host$request_uri;
-}
-
-server {
     listen 80;
     server_name cuts.williamdell.com;
 
