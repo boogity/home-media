@@ -46,19 +46,38 @@ services:
       - 7878:7878
     restart: unless-stopped
 
-# Overseerr - User-friendly manager for this automation
-  overseerr:
-    image: lscr.io/linuxserver/overseerr:latest
-    container_name: overseerr
+# Seerr - User-friendly manager for this automation -- Replaced Overseerr 12/7/2026
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    init: true
     environment:
-      - PUID=1000
-      - PGID=1000
       - TZ=America/Chicago
+      - LOG_LEVEL=info
     volumes:
-      - ./overseerr-configs:/config
+      - ./seerr-configs:/app/config
     ports:
       - 5055:5055
     restart: unless-stopped
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+# Overseerr - User-friendly manager for this automation
+#  overseerr:
+#    image: lscr.io/linuxserver/overseerr:latest
+#    container_name: overseerr
+#    environment:
+#      - PUID=1000
+#      - PGID=1000
+#      - TZ=America/Chicago
+#    volumes:
+#      - ./overseerr-configs:/config
+#    ports:
+#      - 5055:5055
+#    restart: unless-stopped
 
 ######## Nginx - Reverse Proxy these bitche/s
   nginx:
@@ -74,7 +93,7 @@ services:
       depends_on:
         - radarr
         - sonarr
-        - overseerr
+        - seerr
 
 # FlareSolverr - Cloudflare likes to block certain indexers, can bypass with this
 #     E.g., 1337x.to, EZTV
